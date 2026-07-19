@@ -46,11 +46,14 @@ export default function Tray({ clips, aiJobs, onCopy, active }: Props) {
     setSelected(0)
   }, [q, shown.length])
 
-  // On open, snap back to the most-recent (leftmost) card.
+  // On open, snap back to the most-recent (leftmost) card. On close, clear the
+  // search so reopening always starts fresh at the top of the full list.
   useEffect(() => {
     if (active) {
       setSelected(0)
       if (stripRef.current) stripRef.current.scrollLeft = 0
+    } else {
+      setQuery('')
     }
   }, [active])
 
