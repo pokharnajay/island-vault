@@ -36,7 +36,7 @@ Island Vault turns the dead space around your MacBook notch into a jet-black Dyn
 - 📌 **Pin favourites.** Pinned clips are protected and never evicted.
 - ⏱️ **Pomodoro focus timer.** A Focus/Break timer with a real progress ring. Set any duration from **00:01 to 60:60**, and the ring keeps counting down inside the collapsed pill while you work — pause and reopen later and it resumes right where it left off.
 - 🤖 **AI quick-actions on text.** Right-click a text card to **Clean up**, **Summarize**, **Translate**, or **Extract links & emails** — powered by your own local `claude` CLI. The result lands as a fresh clip at the top.
-- 💾 **Permanent local storage.** Lives at `~/Library/Application Support/IslandVault` and survives app updates, renames, and reinstalls. Keeps your most recent 100 clips; older unpinned ones are auto-evicted.
+- 💾 **Permanent local storage.** Lives at `~/Library/Application Support/IslandVault` and survives app updates, renames, and reinstalls. Keeps your most recent 500 clips; older unpinned ones are auto-evicted.
 - 🔒 **Privacy first.** 100% local. Skips concealed/transient clips from password managers. Nothing ever leaves your Mac.
 - 🚀 **Stays out of the way.** Launches at login and runs as a background app — no Dock icon, no menu-bar clutter.
 
@@ -93,7 +93,7 @@ Electron · TypeScript · React · `node:sqlite` — packaged as an Apple Silico
 
 <div align="center">
 
-Made by **Jay Pokharna** · Licensed under the [MIT License](#license) · v0.3.0
+Made by **Jay Pokharna** · Licensed under the [MIT License](#license) · v0.3.1
 
 [Repository](https://github.com/pokharnajay/island-vault) · [Download](https://pokharnajay.github.io/island-vault/)
 

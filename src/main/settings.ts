@@ -5,7 +5,7 @@ import type { Settings } from '@shared/types'
 // Hard cap on retained clips — the vault keeps only the most recent MAX_HISTORY,
 // evicting older unpinned items as new ones arrive. Not user-tunable (no UI), so
 // it is clamped on every read regardless of any older stored value.
-const MAX_HISTORY = 100
+const MAX_HISTORY = 500
 
 const DEFAULTS: Settings = {
   historyCap: MAX_HISTORY,
