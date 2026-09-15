@@ -1,6 +1,6 @@
 {
   "name": "island-vault",
-  "version": "0.3.3",
+  "version": "0.4.0",
   "description": "Dynamic Island clipboard vault for macOS",
   "main": "./out/main/index.js",
   "author": "Jay Pokharna",

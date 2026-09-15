@@ -4,6 +4,7 @@ export interface VaultApi {
   listClips(): Promise<ClipMeta[]>
   searchClips(q: string): Promise<ClipMeta[]>
   copyClip(id: number): Promise<CopyResult>
+  copyMany(ids: number[]): Promise<CopyResult>
   pinClip(id: number, pinned: boolean): Promise<void>
   deleteClip(id: number): Promise<void>
   clearClips(keepPinned: boolean): Promise<void>

@@ -2,6 +2,7 @@ export const IPC = {
   ClipsList: 'clips:list',
   ClipsSearch: 'clips:search',
   ClipsCopy: 'clips:copy',
+  ClipsCopyMany: 'clips:copy-many',
   ClipsPin: 'clips:pin',
   ClipsDelete: 'clips:delete',
   ClipsClear: 'clips:clear',

@@ -7,15 +7,30 @@ interface Props {
   clips: ClipMeta[]
   aiJobs: Record<number, AiJobEvent>
   onCopy: (clip: ClipMeta) => void
+  onCopyMany: (ids: number[]) => void
   active: boolean
 }
 
-export default function Tray({ clips, aiJobs, onCopy, active }: Props) {
+export default function Tray({ clips, aiJobs, onCopy, onCopyMany, active }: Props) {
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<ClipMeta[] | null>(null)
   const [selected, setSelected] = useState(0)
+  const [picked, setPicked] = useState<Set<number>>(new Set())
   const stripRef = useRef<HTMLDivElement>(null)
   const searchToken = useRef(0)
+  const multi = picked.size > 0
+
+  const togglePick = (id: number): void =>
+    setPicked((prev) => {
+      const n = new Set(prev)
+      n.has(id) ? n.delete(id) : n.add(id)
+      return n
+    })
+
+  const onCardClick = (clip: ClipMeta, additive: boolean): void => {
+    if (additive || multi) togglePick(clip.id)
+    else onCopy(clip)
+  }
 
   const q = query.trim()
 
@@ -54,8 +69,15 @@ export default function Tray({ clips, aiJobs, onCopy, active }: Props) {
       if (stripRef.current) stripRef.current.scrollLeft = 0
     } else {
       setQuery('')
+      setPicked(new Set())
     }
   }, [active])
+
+  const copyPicked = (): void => {
+    const ids = shown.filter((c) => picked.has(c.id)).map((c) => c.id)
+    if (ids.length > 0) onCopyMany(ids)
+    setPicked(new Set())
+  }
 
   useEffect(() => {
     const el = stripRef.current?.children[selected] as HTMLElement | undefined
@@ -90,20 +112,35 @@ export default function Tray({ clips, aiJobs, onCopy, active }: Props) {
         )
       } else if (e.key === 'Enter') {
         e.preventDefault()
+        if (multi) copyPicked()
+        else {
+          const clip = shown[selected]
+          if (clip) onCopy(clip)
+        }
+      } else if (e.key === ' ') {
+        if (inSearch) return
+        e.preventDefault()
         const clip = shown[selected]
-        if (clip) onCopy(clip)
+        if (clip) togglePick(clip.id)
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [active, shown, selected, onCopy])
+  }, [active, shown, selected, onCopy, multi, picked])
 
   return (
     <div className="tray">
       <SearchBar value={query} onChange={setQuery} />
       <div className="strip" ref={stripRef}>
         {shown.map((c, i) => (
-          <ClipRow key={c.id} clip={c} job={aiJobs[c.id]} onCopy={onCopy} selected={i === selected} />
+          <ClipRow
+            key={c.id}
+            clip={c}
+            job={aiJobs[c.id]}
+            onClick={onCardClick}
+            selected={i === selected}
+            picked={picked.has(c.id)}
+          />
         ))}
         {shown.length === 0 && (
           <div className="empty">
@@ -111,6 +148,17 @@ export default function Tray({ clips, aiJobs, onCopy, active }: Props) {
           </div>
         )}
       </div>
+      {multi && (
+        <div className="multiBar">
+          <span className="multiHint">⌘-click to select</span>
+          <button className="multiBtn" onClick={() => setPicked(new Set())}>
+            Clear
+          </button>
+          <button className="multiBtn primary" onClick={copyPicked}>
+            Copy {picked.size}
+          </button>
+        </div>
+      )}
     </div>
   )
 }

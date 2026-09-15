@@ -13,6 +13,7 @@ const api: VaultApi = {
   listClips: () => ipcRenderer.invoke(IPC.ClipsList),
   searchClips: (q) => ipcRenderer.invoke(IPC.ClipsSearch, q),
   copyClip: (id) => ipcRenderer.invoke(IPC.ClipsCopy, id),
+  copyMany: (ids) => ipcRenderer.invoke(IPC.ClipsCopyMany, ids),
   pinClip: (id, pinned) => ipcRenderer.invoke(IPC.ClipsPin, { id, pinned }),
   deleteClip: (id) => ipcRenderer.invoke(IPC.ClipsDelete, id),
   clearClips: (keepPinned) => ipcRenderer.invoke(IPC.ClipsClear, { keepPinned }),

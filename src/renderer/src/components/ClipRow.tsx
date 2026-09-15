@@ -3,8 +3,9 @@ import type { AiAction, AiJobEvent, ClipMeta } from '@shared/types'
 interface Props {
   clip: ClipMeta
   job?: AiJobEvent
-  onCopy: (clip: ClipMeta) => void
+  onClick: (clip: ClipMeta, additive: boolean) => void
   selected?: boolean
+  picked?: boolean
 }
 
 function fmtAgo(ts: number): string {
@@ -33,7 +34,7 @@ const ACTION_LABEL: Record<AiAction, string> = {
   extract: 'Extracting…'
 }
 
-export default function ClipRow({ clip, job, onCopy, selected }: Props) {
+export default function ClipRow({ clip, job, onClick, selected, picked }: Props) {
   const missing = clip.type === 'files' && (clip.files?.some((f) => !f.exists) ?? false)
 
   const fileNames =
@@ -46,15 +47,16 @@ export default function ClipRow({ clip, job, onCopy, selected }: Props) {
 
   return (
     <div
-      className={`card ${missing ? 'missing' : ''} ${selected ? 'selected' : ''}`}
-      onClick={() => {
-        if (!missing) onCopy(clip)
+      className={`card ${missing ? 'missing' : ''} ${selected ? 'selected' : ''} ${picked ? 'picked' : ''}`}
+      onClick={(e) => {
+        if (!missing) onClick(clip, e.metaKey || e.ctrlKey)
       }}
       onContextMenu={(e) => {
         e.preventDefault()
         void window.vault.contextMenu(clip.id).catch(() => {})
       }}
     >
+      {picked && <span className="pickBadge">✓</span>}
       <div className="cardBody">
         {clip.type === 'text' && <p className="cardText">{clip.preview}</p>}
         {clip.type === 'image' && (

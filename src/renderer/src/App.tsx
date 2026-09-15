@@ -168,6 +168,24 @@ export default function App() {
     [collapse, showFlash]
   )
 
+  const handleCopyMany = useCallback(
+    async (ids: number[]) => {
+      if (ids.length === 0) return
+      try {
+        const res = await window.vault.copyMany(ids)
+        if (res.ok) {
+          showFlash(`Copied ${ids.length}`, 'ok')
+          collapse()
+        } else {
+          showFlash('Select text clips to merge', 'err')
+        }
+      } catch {
+        showFlash('Could not copy', 'err')
+      }
+    },
+    [collapse, showFlash]
+  )
+
   const islandStyle: React.CSSProperties = expanded
     ? { width: EXPANDED_W, height: EXPANDED_H }
     : { width: metrics.pillWidth, height: metrics.menuBarHeight }
@@ -216,7 +234,13 @@ export default function App() {
           />
           <div className="panel">
             {tab === 'clipboard' && (
-              <Tray clips={clips} aiJobs={aiJobs} onCopy={handleCopy} active={expanded} />
+              <Tray
+                clips={clips}
+                aiJobs={aiJobs}
+                onCopy={handleCopy}
+                onCopyMany={handleCopyMany}
+                active={expanded}
+              />
             )}
             {tab === 'timer' && <Timer timer={timer} />}
           </div>

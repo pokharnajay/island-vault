@@ -64,6 +64,34 @@ export function registerIpc(): void {
     }
   })
 
+  // Merge several text clips (in the given order) into one new clip and copy it.
+  ipcMain.handle(IPC.ClipsCopyMany, async (_e, ids: number[]): Promise<CopyResult> => {
+    try {
+      const texts = (Array.isArray(ids) ? ids : [])
+        .map((id) => store.getItem(id))
+        .filter((r) => r && r.type === 'text' && r.text_content)
+        .map((r) => r!.text_content as string)
+      if (texts.length === 0) return { ok: false, reason: 'gone' }
+      const text = texts.join('\n')
+      const hash = createHash('sha1').update('text:').update(text).digest('hex')
+      const preview = text.replace(/\s+/g, ' ').trim().slice(0, 200)
+      const { id } = store.insertOrBump({
+        type: 'text',
+        hash,
+        preview,
+        textContent: text,
+        byteSize: Buffer.byteLength(text)
+      })
+      writeTextClip(id, text)
+      blobs.gcBlobs(store.evict(getSettings().historyCap))
+      pushClips()
+      return { ok: true }
+    } catch (err) {
+      console.error('[ipc] copyMany failed', err)
+      return { ok: false, reason: 'write-failed' }
+    }
+  })
+
   ipcMain.handle(IPC.ClipsPin, (_e, payload: { id: number; pinned: boolean }) => {
     store.setPinned(payload.id, payload.pinned)
     pushClips()
