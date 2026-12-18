@@ -11,7 +11,10 @@ let win: BrowserWindow | null = null
 let expanded = false
 
 function targetDisplay(): Electron.Display {
-  return screen.getAllDisplays().find((d) => d.internal) ?? screen.getPrimaryDisplay()
+  // The island belongs on the display that has the menu bar (the primary), so it
+  // follows the user onto an external monitor or in clamshell mode instead of
+  // being stranded on the built-in screen.
+  return screen.getPrimaryDisplay()
 }
 
 export function menuBarHeight(): number {
